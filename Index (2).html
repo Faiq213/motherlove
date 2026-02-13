@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mother's day · valentine fun</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #fde2e4 0%, #fcc8d0 50%, #fbafbb 100%);
+      font-family: 'Segoe UI', 'Cursive', 'Brush Script MT', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* floating hearts background (soft) */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart-float {
+      position: absolute;
+      color: rgba(255, 120, 150, 0.25);
+      font-size: 2.2rem;
+      animation: floatAround 10s infinite ease-in-out;
+      user-select: none;
+    }
+
+    @keyframes floatAround {
+      0% { transform: translateY(100vh) scale(0.6) rotate(0deg); opacity: 0.2; }
+      50% { opacity: 0.6; }
+      100% { transform: translateY(-20vh) scale(1.4) rotate(15deg); opacity: 0; }
+    }
+
+    /* main cards container */
+    .cards-container {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      min-height: 500px;
+      z-index: 10;
+    }
+
+    /* shared card style */
+    .card {
+      background: rgba(255, 250, 245, 0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 4rem 2.5rem 4rem 2.5rem;
+      box-shadow: 0 30px 45px rgba(190, 50, 80, 0.25),
+                  0 0 0 3px #ffe2eb,
+                  inset 0 0 40px #ffc1cc;
+      padding: 2.8rem 2rem;
+      text-align: center;
+      border: 2px solid #ffb7c5;
+      transition: opacity 0.5s, transform 0.4s;
+      width: 100%;
+    }
+
+    /* first card (visible by default) */
+    #card1 {
+      display: block;
+    }
+
+    /* second card (initially hidden) */
+    #card2 {
+      display: none;
+    }
+
+    /* headings */
+    .question {
+      font-size: 3rem;
+      color: #b33b5c;
+      text-shadow: 2px 2px 0 #ffd9e6;
+      margin-bottom: 1.2rem;
+      font-family: 'Brush Script MT', cursive, 'Segoe UI', sans-serif;
+    }
+
+    .sub-line {
+      font-size: 1.8rem;
+      color: #a53860;
+      margin-bottom: 2.5rem;
+      font-style: italic;
+    }
+
+    /* button area (relative for absolute positioned no button in card2) */
+    .button-area {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      min-height: 110px;
+      margin: 2rem 0 0.5rem;
+    }
+
+    /* base button style */
+    .btn {
+      border: none;
+      background: white;
+      padding: 1rem 2.5rem;
+      font-size: 2rem;
+      font-weight: 600;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 10px 15px rgba(160, 50, 75, 0.3);
+      transition: all 0.2s ease;
+      border: 2px solid #ffd9e4;
+      font-family: 'Segoe UI', cursive, sans-serif;
+    }
+
+    /* yes button prominent */
+    .btn-yes {
+      background: #ff4d6d;
+      color: white;
+      border: 3px solid #ffeeee;
+      box-shadow: 0 8px 0 #a32f4b, 0 15px 25px #ffa5b9;
+      font-size: 2.2rem;
+      padding: 1.2rem 3.2rem;
+      transform: scale(1.02);
+    }
+
+    .btn-yes:hover {
+      background: #ff3355;
+      transform: scale(1.08) translateY(-3px);
+      box-shadow: 0 6px 0 #a32f4b, 0 20px 30px #ff8aa8;
+    }
+
+    .btn-yes:active {
+      transform: scale(0.97);
+      box-shadow: 0 3px 0 #a32f4b;
+    }
+
+    /* no button playful (card1) */
+    .btn-no {
+      background: #ffe2ec;
+      color: #b34460;
+      border: 2px solid #ffb2c6;
+      padding: 1rem 2.4rem;
+      font-size: 2rem;
+      box-shadow: 0 7px 0 #bf7f92, 0 10px 18px #faaec2;
+    }
+
+    .btn-no:hover {
+      background: #ffd4e2;
+      transform: scale(1.02);
+    }
+
+    /* ------------- special NO button for second card (flips on hover) ------------- */
+    .btn-no-flip {
+      background: #ffe2ec;
+      color: #b34460;
+      border: 2px solid #ffb2c6;
+      padding: 1rem 2.4rem;
+      font-size: 2rem;
+      box-shadow: 0 7px 0 #bf7f92, 0 10px 18px #faaec2;
+      transition: transform 0.2s, background 0.2s, left 0.2s, top 0.2s, box-shadow 0.2s;
+      position: relative; /* will become absolute after first hover? no — we want hover flip, but also click? Actually requirement: hover flips (moves). but we need to move it on hover. However we also want final Yes to show message. So let's do: on hover, move to random spot (absolute). We'll activate absolute positioning after first hover, so it stays within card2. */
+      z-index: 50;
+    }
+
+    /* class added when it becomes a moving button (absolute) */
+    .btn-no-flip.moving-abs {
+      position: absolute;
+      /* dimensions set later */
+    }
+
+    /* flip / shake on hover */
+    .hover-flip {
+      animation: hoverShake 0.2s ease-in-out;
+    }
+
+    @keyframes hoverShake {
+      0% { transform: rotate(0deg) scale(1); }
+      30% { transform: rotate(8deg) scale(1.02); }
+      70% { transform: rotate(-6deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    /* placeholder for second no button to reserve space */
+    .no-placeholder {
+      display: inline-block;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* message styling inside second card */
+    .final-message {
+      font-size: 2.6rem;
+      color: #ac3b5a;
+      background: rgba(255, 245, 245, 0.9);
+      border-radius: 50px;
+      padding: 2.2rem;
+      margin: 2rem 0 1rem;
+      box-shadow: inset 0 0 30px #ffb0c3, 0 20px 30px #cf718b;
+      border: 4px dotted #ff98b5;
+      font-family: 'Brush Script MT', cursive, sans-serif;
+      line-height: 1.4;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .question {
+        font-size: 2.5rem;
+      }
+      .btn-yes {
+        font-size: 1.9rem;
+        padding: 1rem 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="cards-container">
+    <!-- FIRST CARD (mother valentine question) -->
+    <div class="card" id="card1">
+      <h1 class="question">🌸 Maa, aap hamse kitna pyar karti ho? 🌸</h1>
+      <div class="sub-line">(sach much batao 💕)</div>
+
+      <div class="button-area">
+        <button class="btn btn-yes" id="card1Yes">Yes ❤️</button>
+        <!-- (no button optional? but we only need yes to go to card2) 
+             still we keep No for fun but not necessary -->
+        <button class="btn btn-no" id="card1No">Shayad 😊</button>
+      </div>
+    </div>
+
+    <!-- SECOND CARD (hidden initially) -->
+    <div class="card" id="card2">
+      <h1 class="question">💖 kya aap hamse pyar karti ho? 💖</h1>
+      <div class="sub-line">agar haan, to khana khilayegi? 😋</div>
+
+      <!-- button area relative to contain absolute no button -->
+      <div class="button-area" id="card2ButtonArea">
+        <!-- Yes button static -->
+        <button class="btn btn-yes" id="card2Yes">Yes 💕</button>
+        <!-- No button – will be the flip/moving one -->
+        <button class="btn btn-no-flip" id="card2No">No 🥀</button>
+      </div>
+
+      <!-- final hidden message (shown after clicking yes in card2) -->
+      <div class="final-message hidden" id="finalMessage">
+        💞 ap hamse waqai mein pyar karti hain! 💞<br>
+        <span style="font-size: 2rem;">sabse pyari maa 🤱🏻❤️</span>
+         <span style="font-size: 2rem;">Kababjees pakka, wow!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ----- get references -----
+      const card1 = document.getElementById('card1');
+      const card2 = document.getElementById('card2');
+      const card1Yes = document.getElementById('card1Yes');
+      const card1No = document.getElementById('card1No');   // optional, but we'll make it also go to card2? better: only Yes triggers card2
+      const card2Yes = document.getElementById('card2Yes');
+      const card2No = document.getElementById('card2No');
+      const finalMessage = document.getElementById('finalMessage');
+      const card2ButtonArea = document.getElementById('card2ButtonArea');
+
+      // ----- second card 'no' button state -----
+      let placeholder = null;
+      let movingActive = false;   // becomes true after first hover
+      let noOriginalWidth = null;
+      let noOriginalHeight = null;
+
+      // ----- helper functions for random position inside card2 (relative to card2) -----
+      function getRandomPositionNoOverlap() {
+        const card2Rect = card2.getBoundingClientRect();
+        const noBtnRect = card2No.getBoundingClientRect();
+        
+        // get card2 dimensions (excluding padding? we use card2 inner width via offsetWidth)
+        const cardWidth = card2.offsetWidth;
+        const cardHeight = card2.offsetHeight;
+        const noWidth = card2No.offsetWidth;
+        const noHeight = card2No.offsetHeight;
+
+        // max left/top so button stays fully inside card
+        const maxLeft = Math.max(0, cardWidth - noWidth);
+        const maxTop = Math.max(0, cardHeight - noHeight);
+
+        // if card too small, return (0,0)
+        if (maxLeft <= 0 || maxTop <= 0) return { left: 0, top: 0 };
+
+        // get Yes button position relative to card2 (offsetLeft / Top works inside card)
+        const yesLeft = card2Yes.offsetLeft;
+        const yesTop = card2Yes.offsetTop;
+        const yesRight = yesLeft + card2Yes.offsetWidth;
+        const yesBottom = yesTop + card2Yes.offsetHeight;
+
+        let attempts = 0;
+        const maxAttempts = 40;
+        let left, top;
+        let overlapping = true;
+
+        while (overlapping && attempts < maxAttempts) {
+          left = Math.random() * maxLeft;
+          top = Math.random() * maxTop;
+
+          const noLeft = left;
+          const noRight = left + noWidth;
+          const noTop = top;
+          const noBottom = top + noHeight;
+
+          // check overlap with Yes
+          if (noRight < yesLeft || noLeft > yesRight || noBottom < yesTop || noTop > yesBottom) {
+            overlapping = false;
+          }
+          attempts++;
+        }
+        return { left, top };
+      }
+
+      // move No button to random spot inside card2 (with optional flip animation)
+      function moveNoButton() {
+        if (!card2No) return;
+        const { left, top } = getRandomPositionNoOverlap();
+        card2No.style.left = left + 'px';
+        card2No.style.top = top + 'px';
+
+        // add quick flip animation (class hover-flip)
+        card2No.classList.add('hover-flip');
+        setTimeout(() => {
+          card2No.classList.remove('hover-flip');
+        }, 250);
+      }
+
+      // enable absolute positioning for the no button (create placeholder)
+      function enableMovingNo() {
+        if (placeholder) return; // already done
+
+        // store original dimensions
+        noOriginalWidth = card2No.offsetWidth;
+        noOriginalHeight = card2No.offsetHeight;
+
+        // create invisible placeholder
+        placeholder = document.createElement('span');
+        placeholder.className = 'no-placeholder';
+        placeholder.style.display = 'inline-block';
+        placeholder.style.width = noOriginalWidth + 'px';
+        placeholder.style.height = noOriginalHeight + 'px';
+        placeholder.style.visibility = 'hidden';
+        placeholder.style.pointerEvents = 'none';
+
+        // insert after the no button (inside same parent = button area)
+        card2No.parentNode.insertBefore(placeholder, card2No.nextSibling);
+
+        // set no button to absolute and fix dimensions
+        card2No.style.width = noOriginalWidth + 'px';
+        card2No.style.height = noOriginalHeight + 'px';
+        card2No.style.boxSizing = 'border-box';
+        card2No.classList.add('moving-abs');
+
+        movingActive = true;
+      }
+
+      // ----- EVENT: hover on card2 "No" button -----
+      card2No.addEventListener('mouseenter', function(e) {
+        // if the final message is already visible, ignore (just in case)
+        if (!finalMessage.classList.contains('hidden')) return;
+
+        // first hover? enable absolute movement
+        if (!card2No.classList.contains('moving-abs')) {
+          enableMovingNo();
+        }
+
+        // move to random spot (flip effect)
+        moveNoButton();
+      });
+
+      // ----- click on card2 Yes button -----
+      card2Yes.addEventListener('click', function() {
+        // hide the question and buttons inside card2 (hide button area)
+        // but we want to show final message, keep card2 visible
+        const question2 = card2.querySelector('.question');
+        const subline2 = card2.querySelector('.sub-line');
+        question2.classList.add('hidden');
+        subline2.classList.add('hidden');
+        card2ButtonArea.classList.add('hidden'); // hides both yes and no buttons + placeholder
+        finalMessage.classList.remove('hidden');
+      });
+
+      // ----- click on card1 Yes (proceed to second card) -----
+      card1Yes.addEventListener('click', function() {
+        // hide card1, show card2
+        card1.style.display = 'none';
+        card2.style.display = 'block';
+      });
+
+      // (optional) card1 No – just for giggles, also go to card2
+      card1No.addEventListener('click', function() {
+        card1.style.display = 'none';
+        card2.style.display = 'block';
+      });
+
+      // ----- also handle click on card2 No – we want it NOT to do anything? but if accidentally clicked, maybe move again? but spec says only hover flip, click on No does nothing but we keep same behavior: click moves (optional) but to be safe, we'll make it also move (playful) but no message.
+      card2No.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (!finalMessage.classList.contains('hidden')) return;
+        // if someone manages to click, move again
+        if (!card2No.classList.contains('moving-abs')) {
+          enableMovingNo();
+        }
+        moveNoButton();
+      });
+
+      // ----- generate floating hearts background -----
+      function generateHearts(count = 20) {
+        const bg = document.getElementById('heartsBg');
+        const symbols = ['❤️', '🧡', '💖', '💘', '🌸', '🌹', '💗', '💝'];
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement('span');
+          heart.className = 'heart-float';
+          heart.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+          heart.style.left = Math.random() * 100 + '%';
+          heart.style.bottom = '-10%';
+          heart.style.fontSize = (1.5 + Math.random() * 3) + 'rem';
+          heart.style.animationDuration = (7 + Math.random() * 12) + 's';
+          heart.style.animationDelay = (Math.random() * 5) + 's';
+          bg.appendChild(heart);
+        }
+      }
+      generateHearts(24);
+
+      // ----- on window resize keep No button inside card2 if moving -----
+      window.addEventListener('resize', function() {
+        if (card2.style.display !== 'block') return;
+        if (card2No && card2No.classList.contains('moving-abs') && !card2ButtonArea.classList.contains('hidden')) {
+          const cardW = card2.offsetWidth;
+          const cardH = card2.offsetHeight;
+          const btnW = card2No.offsetWidth;
+          const btnH = card2No.offsetHeight;
+          let left = parseFloat(card2No.style.left) || 0;
+          let top = parseFloat(card2No.style.top) || 0;
+          const maxL = Math.max(0, cardW - btnW);
+          const maxT = Math.max(0, cardH - btnH);
+          let changed = false;
+          if (left > maxL) { left = maxL; changed = true; }
+          if (left < 0) { left = 0; changed = true; }
+          if (top > maxT) { top = maxT; changed = true; }
+          if (top < 0) { top = 0; changed = true; }
+          if (changed) {
+            card2No.style.left = left + 'px';
+            card2No.style.top = top + 'px';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
